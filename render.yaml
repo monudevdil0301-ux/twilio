@@ -2,21 +2,17 @@ services:
   - type: web
     name: bizora-ai
     runtime: python
-    plan: starter
+    plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
-    disk:
-      name: bizora-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.7
       - key: BIZORA_ENV
         value: production
       - key: BIZORA_DB
-        value: /var/data/bizora.db
+        value: ./bizora.db
       - key: BIZORA_DASHBOARD_USER
         value: owner
       - key: BIZORA_DASHBOARD_PASSWORD
