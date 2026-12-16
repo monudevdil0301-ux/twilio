@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BIZORA AI — Small Business Assistant</title>
+<style>
+:root{--bg:#f6f7fb;--panel:#fff;--ink:#172033;--muted:#788196;--line:#e9ecf3;--blue:#4263eb;--green:#16a36a;--red:#df5b62}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+.layout{display:flex;min-height:100vh}.sidebar{width:238px;background:#fff;border-right:1px solid var(--line);padding:25px 16px;flex-shrink:0}
+.brand{font-size:21px;font-weight:850;letter-spacing:-.8px;padding:0 12px 30px}.brand span{color:var(--blue)}
+.nav{display:grid;gap:7px}.nav div{padding:12px;border-radius:10px;color:#69738a}.nav .active{background:#edf1ff;color:var(--blue);font-weight:700}
+.side-note{position:sticky;top:75vh;margin:45px 8px 0;padding:14px;background:#f6f7fb;border-radius:12px;color:var(--muted);font-size:12px;line-height:1.5}
+main{flex:1;min-width:0;padding:30px 34px;max-width:1500px;margin:auto;width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;gap:15px}.eyebrow{color:var(--muted);font-size:12px}.top h1{font-size:25px;margin:5px 0 0;letter-spacing:-.8px}.status{background:#e9f8f1;color:#16845a;padding:8px 12px;border-radius:30px;font-size:12px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:0 3px 12px #1a2b4b05}
+.metric-label{color:var(--muted);font-size:12px}.metric{font-size:27px;font-weight:800;margin:12px 0 5px;letter-spacing:-1px}.metric-foot{font-size:11px;color:var(--muted)}
+.section-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:17px;margin-top:18px}.section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.section-title h2{font-size:15px;margin:0}.sub{font-size:11px;color:var(--muted)}
+.assistant{margin-top:18px;background:linear-gradient(120deg,#172a66,#304caa);color:white;border:0;padding:22px}.assistant-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.lang-select{border:1px solid #ffffff55;background:#ffffff18;color:white;border-radius:8px;padding:8px;max-width:175px}.lang-select option{color:#172033}.voice-btn{border:1px solid #ffffff55;background:#ffffff18;color:white;border-radius:9px;padding:10px 12px;cursor:pointer}.assistant h2{font-size:17px;margin:0}.assistant p{color:#d7defd;font-size:12px;margin:7px 0 15px}
+.chat{height:180px;overflow:auto;background:#ffffff12;border:1px solid #ffffff20;border-radius:11px;padding:12px;margin-bottom:12px}
+.msg{max-width:90%;padding:10px 12px;border-radius:11px;margin:7px 0;line-height:1.45;font-size:12px;white-space:pre-wrap}.bot{background:#ffffff1c}.user{background:#dfe6ff;color:#1c2b62;margin-left:auto}
+.inputrow{display:flex;gap:8px}.inputrow input{flex:1;min-width:0;border:0;border-radius:9px;padding:12px;font:inherit;outline:none}.btn{border:0;background:var(--blue);color:white;border-radius:9px;padding:10px 15px;font-weight:700;cursor:pointer}.btn.light{background:#fff;color:#2947a6}.btn:disabled{opacity:.6;cursor:wait}
+table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;color:var(--muted);font-weight:600;padding:9px 5px;border-bottom:1px solid var(--line)}td{padding:11px 5px;border-bottom:1px solid #f0f1f5}tr:last-child td{border:0}.pill{padding:4px 8px;border-radius:20px;font-size:10px;font-weight:700}.paid,.completed{background:#e9f8f1;color:#16845a}.unpaid,.pending{background:#fff4df;color:#a56b12}
+.activity{display:grid;gap:13px}.event{display:flex;gap:10px;align-items:flex-start;font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:var(--blue);margin-top:4px;flex-shrink:0}.event small{display:block;color:var(--muted);margin-top:4px}
+.task{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid #f0f1f5;font-size:12px}.task:last-child{border:0}.task button{margin-left:auto;border:1px solid var(--line);background:white;border-radius:7px;padding:5px 8px;cursor:pointer;color:var(--green);font-size:11px}
+.approval{display:flex;gap:9px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #f0f1f5;font-size:12px}.approval:last-child{border:0}.approval-actions{margin-left:auto;display:flex;gap:5px}.approval-actions button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 8px;cursor:pointer;font-size:11px}.approval-actions .yes{color:var(--green)}.approval-actions .no{color:var(--red)}.agent-trace{font-size:11px;color:#e0e6ff;margin-top:8px;padding:8px 10px;background:#ffffff12;border-radius:8px}.agent-trace b{color:#fff}.footer{color:var(--muted);font-size:10px;margin-top:18px;text-align:right}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}.section-grid{grid-template-columns:1fr}.sidebar{width:190px}}
+@media(max-width:650px){.sidebar{display:none}main{padding:20px 14px}.grid{gap:9px}.card{padding:14px}.metric{font-size:22px}.top h1{font-size:21px}}
+</style>
+</head>
+<body><div class="layout">
+<aside class="sidebar"><div class="brand">BIZORA<span> AI</span></div>
+<div class="nav"><div class="active">◫ &nbsp; Overview</div><div>♙ &nbsp; Customers</div><div>▤ &nbsp; Invoices & payments</div><div>✓ &nbsp; Tasks & follow-ups</div><div>✧ &nbsp; AI assistant</div><div>⚙ &nbsp; Settings</div></div>
+<div class="side-note"><b>Small business workspace</b><br>One place to understand your day, manage follow-ups and get routine work done.</div></aside>
+<main>
+<div class="top"><div><div class="eyebrow">YOUR BUSINESS AT A GLANCE</div><h1>Good day. Here's your overview.</h1></div><div class="status">● Demo workspace active</div></div>
+<div class="grid">
+<div class="card"><div class="metric-label">Recorded revenue</div><div class="metric" id="revenue">₹0</div><div class="metric-foot">Invoices marked as paid</div></div>
+<div class="card"><div class="metric-label">Outstanding payments</div><div class="metric" id="outstanding">₹0</div><div class="metric-foot">Invoices not yet paid</div></div>
+<div class="card"><div class="metric-label">Customers</div><div class="metric" id="customers">0</div><div class="metric-foot">In your customer records</div></div>
+<div class="card"><div class="metric-label">Pending tasks</div><div class="metric" id="pending">0</div><div class="metric-foot">Follow-ups and reminders</div></div>
+</div>
+<section class="card assistant">
+<div class="assistant-head"><h2>✧ Ask BIZORA</h2><select class="lang-select" id="language" aria-label="Assistant language">
+<option value="en">English</option><option value="hi">हिन्दी</option><option value="bn">বাংলা</option><option value="ta">தமிழ்</option><option value="te">తెలుగు</option><option value="mr">मराठी</option><option value="gu">ગુજરાતી</option><option value="pa">ਪੰਜਾਬੀ</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option><option value="ur">اردو</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pt">Português</option><option value="ar">العربية</option></select></div>
+<p>Ask about revenue, customers, unpaid invoices or create a follow-up task.</p>
+<div class="chat" id="chat"><div class="msg bot">Hi! I'm BIZORA. Try asking “What is my revenue?” or “Who has pending payments?”</div></div>
+<div class="inputrow"><input id="question" placeholder="Ask your business assistant..." autocomplete="off"><button class="voice-btn" id="speak" title="Speak your request">🎙</button><button class="btn light" id="send">Send ↗</button></div><div class="sub" id="languageNote" style="color:#d7defd;margin-top:8px">Choose a language. Voice input uses your browser's speech recognition when available.</div>
+</section>
+<div class="section-grid">
+<div class="card"><div class="section-title"><h2>Three-agent workflow</h2><span class="sub">MANAGER → OPERATIONS → VERIFICATION</span></div><div id="agentRows"><div class="sub">The latest agent run will appear here.</div></div></div>
+<div class="card"><div class="section-title"><h2>Approval centre</h2><span class="sub">OWNER CONTROL · APPROVAL BEFORE SENSITIVE ACTIONS</span></div><div id="approvalRows"><div class="sub">Loading approval requests…</div></div></div>
+<div class="card"><div class="section-title"><h2>Invoices & payments</h2><span class="sub">LATEST RECORDS</span></div><div style="overflow:auto"><table><thead><tr><th>CUSTOMER</th><th>AMOUNT</th><th>STATUS</th></tr></thead><tbody id="invoiceRows"></tbody></table></div></div>
+<div class="card"><div class="section-title"><h2>Tasks & follow-ups</h2><span class="sub">YOUR TO-DO LIST</span></div><div id="taskRows"></div></div>
+<div class="card"><div class="section-title"><h2>Recent activity</h2><span class="sub">LATEST EVENTS</span></div><div class="activity" id="activityRows"></div></div>
+<div class="card"><div class="section-title"><h2>Quick add task</h2><span class="sub">STAY ON TOP OF WORK</span></div><div class="inputrow"><input id="newTask" placeholder="e.g. Call customer about order"><button class="btn" id="addTask">Add</button></div><div class="sub" style="margin-top:10px">Tasks are saved in this demo workspace.</div></div>
+</div>
+<div class="footer">BIZORA AI · v1.0 · Three-agent verified workflow · Local demo data</div>
+</main></div>
+<script>
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:0});
+async function refresh(){
+ const r=await fetch('/api/overview'),d=await r.json();
+ document.getElementById('revenue').textContent=money(d.stats.revenue);
+ document.getElementById('outstanding').textContent=money(d.stats.outstanding);
+ document.getElementById('customers').textContent=d.stats.customers;
+ document.getElementById('pending').textContent=d.stats.pending_tasks;
+ document.getElementById('invoiceRows').innerHTML=d.invoices.map(x=>`<tr><td>${esc(x.customer_name)}</td><td>${money(x.amount)}</td><td><span class="pill ${x.status}">${x.status}</span></td></tr>`).join('')||'<tr><td colspan="3">No invoices yet</td></tr>';
+ document.getElementById('taskRows').innerHTML=d.tasks.map(x=>`<div class="task"><span>${x.status==='completed'?'✓':'○'}</span><span>${esc(x.title)}</span>${x.status==='pending'?`<button onclick="complete(${x.id})">Complete</button>`:''}</div>`).join('')||'<div class="sub">No tasks yet.</div>';
+ if(d.latest_agent_run){document.getElementById('agentRows').innerHTML='<div class="sub">Latest request: '+esc(d.latest_agent_run.user_request)+'</div>'+d.latest_agent_run.trace.map(a=>'<div class="approval"><span>✧</span><span><b>'+esc(a.agent)+'</b><div class="sub">'+esc(a.detail)+'</div></span><span class="pill '+(a.status==='passed'?'paid':'pending')+'">'+esc(a.status)+'</span></div>').join('')}
+ document.getElementById('activityRows').innerHTML=d.activity.map(x=>`<div class="event"><span class="dot"></span><div>${esc(x.message)}<small>${esc(x.created_at)}</small></div></div>`).join('')||'<div class="sub">No activity yet.</div>';
+ const ap=await fetch('/api/approvals'),ad=await ap.json();
+ document.getElementById('approvalRows').innerHTML=ad.approvals.filter(x=>x.status==='pending').map(x=>`<div class="approval"><span>◷</span><span>${esc(x.description)}<div class="sub">Request #${x.id} · ${esc(x.created_at)}</div></span><span class="approval-actions"><button class="yes" onclick="decide(${x.id},'approve')">Approve</button><button class="no" onclick="decide(${x.id},'reject')">Reject</button></span></div>`).join('')||'<div class="sub">No requests waiting for approval.</div>';
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function bubble(t,who){let e=document.createElement('div');e.className='msg '+who;e.textContent=t;let c=document.getElementById('chat');c.appendChild(e);c.scrollTop=c.scrollHeight;}
+async function ask(){let i=document.getElementById('question'),v=i.value.trim();if(!v)return;i.value='';bubble(v,'user');let b=document.getElementById('send');b.disabled=true;
+ try{let r=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:v,language:document.getElementById('language').value})});let d=await r.json();bubble(d.answer,'bot');if(d.agents?.length){let trace=d.agents.map(a=>a.agent+' · '+a.status).join('  →  ');bubble('Workflow: '+trace,'bot')}await refresh();}
+ catch(e){bubble('I could not reach the server. Please try again.','bot')}finally{b.disabled=false;i.focus();}}
+document.getElementById('send').onclick=ask;document.getElementById('question').addEventListener('keydown',e=>{if(e.key==='Enter')ask()});
+const speechLocales={en:'en-IN',hi:'hi-IN',bn:'bn-IN',ta:'ta-IN',te:'te-IN',mr:'mr-IN',gu:'gu-IN',pa:'pa-IN',kn:'kn-IN',ml:'ml-IN',ur:'ur-IN',es:'es-ES',fr:'fr-FR',de:'de-DE',pt:'pt-BR',ar:'ar-SA'};
+document.getElementById('speak').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){bubble('Voice input is not supported in this browser. You can type your request instead.','bot');return;}const rec=new SR();rec.lang=speechLocales[document.getElementById('language').value]||'en-IN';rec.interimResults=false;rec.maxAlternatives=1;document.getElementById('speak').textContent='Listening…';rec.onresult=e=>{document.getElementById('question').value=e.results[0][0].transcript;ask()};rec.onerror=()=>bubble('I could not recognize that speech. Please try again or type your request.','bot');rec.onend=()=>document.getElementById('speak').textContent='🎙';rec.start();};
+document.getElementById('language').onchange=()=>{const names={en:'English',hi:'हिन्दी',bn:'বাংলা',ta:'தமிழ்',te:'తెలుగు',mr:'मराठी',gu:'ગુજરાતી',pa:'ਪੰਜਾਬੀ',kn:'ಕನ್ನಡ',ml:'മലയാളം',ur:'اردو',es:'Español',fr:'Français',de:'Deutsch',pt:'Português',ar:'العربية'};document.getElementById('languageNote').textContent='Assistant language: '+names[document.getElementById('language').value]+'. AI translation for all selected languages uses your configured OpenAI API key; common business commands work without it.';};
+document.getElementById('addTask').onclick=async()=>{let i=document.getElementById('newTask'),v=i.value.trim();if(!v)return;let r=await fetch('/api/tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:v})});if(r.ok){i.value='';await refresh()}};
+async function complete(id){await fetch('/api/tasks/'+id+'/complete',{method:'POST'});await refresh()}
+async function decide(id,decision){const r=await fetch('/api/approvals/'+id+'/decide',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decision})});const d=await r.json();bubble(d.message||d.error,'bot');await refresh()}
+refresh();
+</script></body></html>
