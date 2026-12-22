@@ -120,5 +120,27 @@ class BizoraWorkflowTests(unittest.TestCase):
         repeated = self.client.post(f'/api/approvals/{approval_id}/decide', json={'decision':'approve'})
         self.assertEqual(repeated.status_code, 409)
 
+    def test_comma_amount_and_first_name_invoice_matching(self):
+        response = self.client.post('/api/assistant', json={'message': 'Create invoice for Meera for ₹1,500', 'language': 'en'})
+        self.assertEqual(response.status_code, 200)
+        approval_id = response.json()['action']['id']
+        approvals = self.client.get('/api/approvals').json()['approvals']
+        approval = next(a for a in approvals if a['id'] == approval_id)
+        self.assertEqual(approval['payload']['customer_name'], 'Meera Patel')
+        self.assertEqual(approval['payload']['amount'], 1500.0)
+
+    def test_integration_status_endpoint_returns_non_secret_booleans(self):
+        response = self.client.get('/api/status')
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertIn('twilio_sms_ready', data)
+        self.assertIn('openai_ready', data)
+        self.assertIn('voice_webhook_url', data)
+
+    def test_twilio_language_supports_multilingual_greetings(self):
+        res_hi = self.client.post('/twilio/language', data={'Digits': '2', 'CallSid': 'CA123'})
+        self.assertEqual(res_hi.status_code, 200)
+        self.assertIn('hi-IN', res_hi.text)
+
 if __name__ == '__main__':
     unittest.main()

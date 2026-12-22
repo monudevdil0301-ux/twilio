@@ -1,87 +1,597 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BIZORA AI — Small Business Assistant</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BIZORA AI — Voice-First Small Business Assistant</title>
 <style>
-:root{--bg:#f6f7fb;--panel:#fff;--ink:#172033;--muted:#788196;--line:#e9ecf3;--blue:#4263eb;--green:#16a36a;--red:#df5b62}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Inter,system-ui,-apple-system,Segoe UI,sans-serif}
-.layout{display:flex;min-height:100vh}.sidebar{width:238px;background:#fff;border-right:1px solid var(--line);padding:25px 16px;flex-shrink:0}
-.brand{font-size:21px;font-weight:850;letter-spacing:-.8px;padding:0 12px 30px}.brand span{color:var(--blue)}
-.nav{display:grid;gap:7px}.nav div{padding:12px;border-radius:10px;color:#69738a}.nav .active{background:#edf1ff;color:var(--blue);font-weight:700}
-.side-note{position:sticky;top:75vh;margin:45px 8px 0;padding:14px;background:#f6f7fb;border-radius:12px;color:var(--muted);font-size:12px;line-height:1.5}
-main{flex:1;min-width:0;padding:30px 34px;max-width:1500px;margin:auto;width:100%}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;gap:15px}.eyebrow{color:var(--muted);font-size:12px}.top h1{font-size:25px;margin:5px 0 0;letter-spacing:-.8px}.status{background:#e9f8f1;color:#16845a;padding:8px 12px;border-radius:30px;font-size:12px;font-weight:700}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:0 3px 12px #1a2b4b05}
-.metric-label{color:var(--muted);font-size:12px}.metric{font-size:27px;font-weight:800;margin:12px 0 5px;letter-spacing:-1px}.metric-foot{font-size:11px;color:var(--muted)}
-.section-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:17px;margin-top:18px}.section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.section-title h2{font-size:15px;margin:0}.sub{font-size:11px;color:var(--muted)}
-.assistant{margin-top:18px;background:linear-gradient(120deg,#172a66,#304caa);color:white;border:0;padding:22px}.assistant-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.lang-select{border:1px solid #ffffff55;background:#ffffff18;color:white;border-radius:8px;padding:8px;max-width:175px}.lang-select option{color:#172033}.voice-btn{border:1px solid #ffffff55;background:#ffffff18;color:white;border-radius:9px;padding:10px 12px;cursor:pointer}.assistant h2{font-size:17px;margin:0}.assistant p{color:#d7defd;font-size:12px;margin:7px 0 15px}
-.chat{height:180px;overflow:auto;background:#ffffff12;border:1px solid #ffffff20;border-radius:11px;padding:12px;margin-bottom:12px}
-.msg{max-width:90%;padding:10px 12px;border-radius:11px;margin:7px 0;line-height:1.45;font-size:12px;white-space:pre-wrap}.bot{background:#ffffff1c}.user{background:#dfe6ff;color:#1c2b62;margin-left:auto}
-.inputrow{display:flex;gap:8px}.inputrow input{flex:1;min-width:0;border:0;border-radius:9px;padding:12px;font:inherit;outline:none}.btn{border:0;background:var(--blue);color:white;border-radius:9px;padding:10px 15px;font-weight:700;cursor:pointer}.btn.light{background:#fff;color:#2947a6}.btn:disabled{opacity:.6;cursor:wait}
-table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;color:var(--muted);font-weight:600;padding:9px 5px;border-bottom:1px solid var(--line)}td{padding:11px 5px;border-bottom:1px solid #f0f1f5}tr:last-child td{border:0}.pill{padding:4px 8px;border-radius:20px;font-size:10px;font-weight:700}.paid,.completed{background:#e9f8f1;color:#16845a}.unpaid,.pending{background:#fff4df;color:#a56b12}
-.activity{display:grid;gap:13px}.event{display:flex;gap:10px;align-items:flex-start;font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:var(--blue);margin-top:4px;flex-shrink:0}.event small{display:block;color:var(--muted);margin-top:4px}
-.task{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid #f0f1f5;font-size:12px}.task:last-child{border:0}.task button{margin-left:auto;border:1px solid var(--line);background:white;border-radius:7px;padding:5px 8px;cursor:pointer;color:var(--green);font-size:11px}
-.approval{display:flex;gap:9px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #f0f1f5;font-size:12px}.approval:last-child{border:0}.approval-actions{margin-left:auto;display:flex;gap:5px}.approval-actions button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 8px;cursor:pointer;font-size:11px}.approval-actions .yes{color:var(--green)}.approval-actions .no{color:var(--red)}.agent-trace{font-size:11px;color:#e0e6ff;margin-top:8px;padding:8px 10px;background:#ffffff12;border-radius:8px}.agent-trace b{color:#fff}.footer{color:var(--muted);font-size:10px;margin-top:18px;text-align:right}
-@media(max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}.section-grid{grid-template-columns:1fr}.sidebar{width:190px}}
-@media(max-width:650px){.sidebar{display:none}main{padding:20px 14px}.grid{gap:9px}.card{padding:14px}.metric{font-size:22px}.top h1{font-size:21px}}
+:root{
+  --bg:#f4f6fb;--panel:#ffffff;--ink:#141d31;--muted:#68738b;--line:#e6eaf3;
+  --blue:#3b5bdb;--blue-soft:#edf1ff;--green:#12945e;--green-soft:#e8f7f0;
+  --amber:#a56b12;--amber-soft:#fff4df;--red:#d64550;--red-soft:#fdeced;
+  --shadow:0 4px 18px rgba(20,29,49,.05);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:246px;background:var(--panel);border-right:1px solid var(--line);padding:24px 16px;flex-shrink:0;display:flex;flex-direction:column}
+.brand{font-size:21px;font-weight:850;letter-spacing:-.8px;padding:0 12px 24px;display:flex;align-items:center;justify-content:space-between}
+.brand span{color:var(--blue)}
+.version-tag{font-size:10px;font-weight:700;background:var(--blue-soft);color:var(--blue);padding:3px 7px;border-radius:99px;letter-spacing:0}
+.nav{display:grid;gap:6px}
+.nav button{all:unset;display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;color:#5a647c;cursor:pointer;font-weight:500;transition:background .15s,color .15s}
+.nav button:hover{background:#f5f7fc;color:var(--ink)}
+.nav button.active{background:var(--blue-soft);color:var(--blue);font-weight:700}
+.nav-badge{margin-left:auto;background:var(--amber-soft);color:var(--amber);font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px}
+.side-note{margin-top:auto;padding:14px;background:#f6f8fd;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:12px;line-height:1.5}
+main{flex:1;min-width:0;padding:28px 34px;max-width:1460px;margin:0 auto;width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:15px;flex-wrap:wrap}
+.eyebrow{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.top h1{font-size:24px;margin:4px 0 0;letter-spacing:-.7px}
+.top-badges{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.status{background:var(--green-soft);color:var(--green);padding:7px 12px;border-radius:99px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.status.warn{background:var(--amber-soft);color:var(--amber)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.metric-label{color:var(--muted);font-size:12px;font-weight:600}
+.metric{font-size:28px;font-weight:800;margin:10px 0 4px;letter-spacing:-1px}
+.metric-foot{font-size:11px;color:var(--muted)}
+.section-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-top:18px}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+.section-title h2{font-size:15px;margin:0;letter-spacing:-.2px}
+.sub{font-size:11px;color:var(--muted)}
+.assistant{margin-top:18px;background:linear-gradient(125deg,#152864,#2d4ab0);color:#fff;border:0;padding:22px}
+.assistant-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.assistant-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lang-select,.tts-btn,.voice-btn{border:1px solid #ffffff44;background:#ffffff1a;color:#fff;border-radius:9px;padding:8px 11px;font:inherit;font-size:12px;cursor:pointer;transition:background .15s}
+.lang-select:hover,.tts-btn:hover,.voice-btn:hover{background:#ffffff2b}
+.tts-btn.on{background:#12945e;border-color:#12945e;font-weight:700}
+.voice-btn.listening{background:#d64550;border-color:#d64550;font-weight:700}
+.lang-select option{color:var(--ink)}
+.assistant h2{font-size:18px;margin:0}
+.assistant p{color:#d8e0ff;font-size:12px;margin:6px 0 14px}
+.chat{height:195px;overflow:auto;background:#ffffff14;border:1px solid #ffffff24;border-radius:12px;padding:12px;margin-bottom:12px}
+.msg{max-width:88%;padding:10px 13px;border-radius:12px;margin:7px 0;line-height:1.45;font-size:13px;white-space:pre-wrap}
+.bot{background:#ffffff1f;color:#fff}
+.user{background:#e4ebff;color:#18275c;margin-left:auto;font-weight:500}
+.trace-chip{margin-top:6px;font-size:11px;color:#cbd6ff;background:#ffffff14;padding:5px 9px;border-radius:8px;display:inline-block}
+.inputrow{display:flex;gap:8px}
+.inputrow input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:11px 13px;font:inherit;outline:none;background:#fff;color:var(--ink)}
+.assistant .inputrow input{border:0}
+.btn{border:0;background:var(--blue);color:#fff;border-radius:10px;padding:10px 15px;font-weight:700;cursor:pointer;font-size:13px;transition:opacity .15s}
+.btn:hover{opacity:.92}
+.btn.light{background:#fff;color:#2744a3}
+.btn.ghost{background:#f3f5fb;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:6px 10px;font-size:11px;border-radius:8px}
+.btn:disabled{opacity:.6;cursor:wait}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{border:1px solid #ffffff38;background:#ffffff16;color:#eef2ff;border-radius:99px;padding:5px 10px;font-size:11px;cursor:pointer;transition:background .15s}
+.chip:hover{background:#ffffff2b}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--muted);font-weight:600;font-size:11px;padding:8px 6px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.03em}
+td{padding:11px 6px;border-bottom:1px solid #f1f3f8;vertical-align:middle}
+tr:last-child td{border:0}
+.pill{padding:4px 9px;border-radius:99px;font-size:10.5px;font-weight:700;display:inline-block;text-transform:capitalize}
+.paid,.completed,.approved,.passed{background:var(--green-soft);color:var(--green)}
+.unpaid,.pending{background:var(--amber-soft);color:var(--amber)}
+.rejected,.blocked{background:var(--red-soft);color:var(--red)}
+.activity{display:grid;gap:12px}
+.event{display:flex;gap:10px;align-items:flex-start;font-size:12.5px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--blue);margin-top:5px;flex-shrink:0}
+.dot.success{background:var(--green)}.dot.warning{background:var(--amber)}
+.event small{display:block;color:var(--muted);margin-top:2px;font-size:11px}
+.task{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid #f1f3f8;font-size:12.5px}
+.task:last-child{border:0}
+.task button{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 9px;cursor:pointer;color:var(--green);font-size:11px;font-weight:600}
+.task button:hover{background:var(--green-soft)}
+.approval{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #f1f3f8;font-size:12.5px}
+.approval:last-child{border:0}
+.approval-actions{margin-left:auto;display:flex;gap:6px;flex-shrink:0}
+.approval-actions button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:11px;font-weight:600}
+.approval-actions .yes{color:var(--green)}.approval-actions .yes:hover{background:var(--green-soft);border-color:var(--green)}
+.approval-actions .no{color:var(--red)}.approval-actions .no:hover{background:var(--red-soft);border-color:var(--red)}
+.tabs{display:flex;gap:6px}
+.tab{border:1px solid var(--line);background:#f7f8fc;color:var(--muted);border-radius:8px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer}
+.tab.active{background:var(--blue-soft);color:var(--blue);border-color:#c9d4fa}
+.pipeline{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 12px}
+.stage{border:1px solid var(--line);border-radius:11px;padding:10px;background:#fafbfe}
+.stage-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;font-size:12px;font-weight:700}
+.form-grid{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:8px;margin-bottom:14px}
+.form-grid input{border:1px solid var(--line);border-radius:9px;padding:9px 11px;font:inherit;font-size:12.5px}
+.kv{display:grid;gap:10px}
+.kv-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fafbfe;flex-wrap:wrap}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;background:#eef1f8;padding:3px 7px;border-radius:6px}
+.view{display:none}.view.active{display:block}
+.footer{color:var(--muted);font-size:11px;margin-top:20px;text-align:right}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(2,1fr)}.section-grid{grid-template-columns:1fr}.pipeline{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.sidebar{width:205px}}
+@media(max-width:700px){.sidebar{display:none}main{padding:18px 14px}.grid{gap:10px}.card{padding:15px}.metric{font-size:22px}.top h1{font-size:20px}}
 </style>
 </head>
-<body><div class="layout">
-<aside class="sidebar"><div class="brand">BIZORA<span> AI</span></div>
-<div class="nav"><div class="active">◫ &nbsp; Overview</div><div>♙ &nbsp; Customers</div><div>▤ &nbsp; Invoices & payments</div><div>✓ &nbsp; Tasks & follow-ups</div><div>✧ &nbsp; AI assistant</div><div>⚙ &nbsp; Settings</div></div>
-<div class="side-note"><b>Small business workspace</b><br>One place to understand your day, manage follow-ups and get routine work done.</div></aside>
-<main>
-<div class="top"><div><div class="eyebrow">YOUR BUSINESS AT A GLANCE</div><h1>Good day. Here's your overview.</h1></div><div class="status">● Demo workspace active</div></div>
-<div class="grid">
-<div class="card"><div class="metric-label">Recorded revenue</div><div class="metric" id="revenue">₹0</div><div class="metric-foot">Invoices marked as paid</div></div>
-<div class="card"><div class="metric-label">Outstanding payments</div><div class="metric" id="outstanding">₹0</div><div class="metric-foot">Invoices not yet paid</div></div>
-<div class="card"><div class="metric-label">Customers</div><div class="metric" id="customers">0</div><div class="metric-foot">In your customer records</div></div>
-<div class="card"><div class="metric-label">Pending tasks</div><div class="metric" id="pending">0</div><div class="metric-foot">Follow-ups and reminders</div></div>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><div>BIZORA<span> AI</span></div><span class="version-tag">v1.0</span></div>
+    <div class="nav" id="navMenu">
+      <button class="active" data-view="overview">◫ &nbsp; Overview</button>
+      <button data-view="customers">♙ &nbsp; Customers</button>
+      <button data-view="invoices">▤ &nbsp; Invoices & payments</button>
+      <button data-view="tasks">✓ &nbsp; Tasks & follow-ups</button>
+      <button data-view="agents">✧ &nbsp; AI & agent trace</button>
+      <button data-view="settings">⚙ &nbsp; Live readiness</button>
+    </div>
+    <div class="side-note">
+      <b>Human-in-the-loop safety</b><br>
+      Read queries &amp; tasks run immediately. Sensitive actions (invoices, ledger payments, SMS reminders) always wait for owner approval.
+    </div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <div>
+        <div class="eyebrow">YOUR BUSINESS AT A GLANCE</div>
+        <h1 id="pageTitle">Good day. Here's your overview.</h1>
+      </div>
+      <div class="top-badges">
+        <div class="status" id="envBadge">● Workspace active</div>
+        <div class="status warn" id="twilioBadge">Twilio SMS: checking…</div>
+      </div>
+    </div>
+
+    <!-- OVERVIEW VIEW -->
+    <div class="view active" id="view-overview">
+      <div class="grid">
+        <div class="card"><div class="metric-label">Recorded revenue</div><div class="metric" id="revenue">₹0</div><div class="metric-foot">Invoices marked as paid</div></div>
+        <div class="card"><div class="metric-label">Outstanding payments</div><div class="metric" id="outstanding">₹0</div><div class="metric-foot">Invoices not yet paid</div></div>
+        <div class="card"><div class="metric-label">Customers</div><div class="metric" id="customers">0</div><div class="metric-foot">In your customer records</div></div>
+        <div class="card"><div class="metric-label">Pending tasks</div><div class="metric" id="pending">0</div><div class="metric-foot">Follow-ups and reminders</div></div>
+      </div>
+
+      <section class="card assistant" id="assistantSection">
+        <div class="assistant-head">
+          <h2>✧ Ask BIZORA</h2>
+          <div class="assistant-controls">
+            <button class="tts-btn" id="ttsToggle" title="Read assistant replies aloud">🔊 Voice: Off</button>
+            <select class="lang-select" id="language" aria-label="Assistant language">
+              <option value="en">English</option><option value="hi">हिन्दी (Hindi)</option>
+              <option value="bn">বাংলা (Bengali)</option><option value="ta">தமிழ் (Tamil)</option>
+              <option value="te">తెలుగు (Telugu)</option><option value="mr">मराठी (Marathi)</option>
+              <option value="gu">ગુજરાતી (Gujarati)</option><option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+              <option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option>
+              <option value="ur">اردو</option><option value="es">Español</option>
+              <option value="fr">Français</option><option value="de">Deutsch</option>
+              <option value="pt">Português</option><option value="ar">العربية</option>
+            </select>
+          </div>
+        </div>
+        <p>Ask by text or voice in your language. Every request flows through Manager → Operations → Verification.</p>
+        <div class="chat" id="chat">
+          <div class="msg bot">Hi! I'm BIZORA. Try a quick prompt below or speak your request using the mic button.</div>
+        </div>
+        <div class="inputrow">
+          <input id="question" placeholder="Ask about revenue, unpaid invoices, tasks, or reminders..." autocomplete="off">
+          <button class="voice-btn" id="speak" title="Speak your request">🎙 Speak</button>
+          <button class="btn light" id="send">Send ↗</button>
+        </div>
+        <div class="chips" aria-label="Quick demo prompts">
+          <button class="chip" data-prompt="What is my revenue?">What is my revenue?</button>
+          <button class="chip" data-prompt="Who has pending payments?">Who has pending payments?</button>
+          <button class="chip" data-prompt="Add task: call Meera tomorrow">Add task: call Meera tomorrow</button>
+          <button class="chip" data-prompt="Create invoice for Meera Patel for ₹1,500">Create invoice ₹1,500</button>
+          <button class="chip" data-prompt="Send payment reminder to Meera Patel">Send reminder to Meera</button>
+          <button class="chip" data-prompt="Mark Meera Patel paid">Mark Meera paid</button>
+        </div>
+        <div class="sub" id="languageNote" style="color:#d7defd;margin-top:9px">Voice input uses browser speech recognition when available; inbound phone calls work via Twilio Voice.</div>
+      </section>
+
+      <div class="section-grid">
+        <div class="card">
+          <div class="section-title">
+            <h2>Three-agent workflow</h2>
+            <span class="sub">MANAGER → OPERATIONS → VERIFICATION</span>
+          </div>
+          <div id="agentRows"><div class="sub">Run a request above to inspect the live 3-agent trace.</div></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <h2>Approval centre</h2>
+            <div class="tabs">
+              <button class="tab active" id="tabPending">Pending (<span id="pendingCount">0</span>)</button>
+              <button class="tab" id="tabHistory">History</button>
+            </div>
+          </div>
+          <div id="approvalRows"><div class="sub">Loading approval requests…</div></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title"><h2>Invoices &amp; payments</h2><span class="sub">DEMO LEDGER</span></div>
+          <div style="overflow:auto">
+            <table><thead><tr><th>Customer</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody id="invoiceRows"></tbody></table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title"><h2>Tasks &amp; follow-ups</h2><span class="sub">YOUR TO-DO LIST</span></div>
+          <div class="inputrow" style="margin-bottom:10px">
+            <input id="newTask" placeholder="e.g. Call customer about order">
+            <button class="btn" id="addTask">Add</button>
+          </div>
+          <div id="taskRows"></div>
+        </div>
+
+        <div class="card" style="grid-column:1 / -1">
+          <div class="section-title"><h2>Recent activity</h2><span class="sub">AUDIT TRAIL</span></div>
+          <div class="activity" id="activityRows"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CUSTOMERS VIEW -->
+    <div class="view" id="view-customers">
+      <div class="card">
+        <div class="section-title"><h2>Customers</h2><span class="sub">ADD &amp; MANAGE CONTACTS (E.164 PHONE FOR SMS)</span></div>
+        <div class="form-grid">
+          <input id="custName" placeholder="Full name (e.g. Priya Nair)">
+          <input id="custPhone" placeholder="Phone (+919876543210)">
+          <input id="custEmail" placeholder="Email (optional)">
+          <button class="btn" id="addCustomerBtn">Add customer</button>
+        </div>
+        <div id="custMsg" class="sub" style="margin-bottom:10px"></div>
+        <div style="overflow:auto">
+          <table><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Added</th></tr></thead><tbody id="allCustomerRows"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- INVOICES VIEW -->
+    <div class="view" id="view-invoices">
+      <div class="card">
+        <div class="section-title">
+          <h2>Invoices &amp; payments</h2>
+          <div class="tabs">
+            <button class="tab active" data-inv-filter="all">All</button>
+            <button class="tab" data-inv-filter="unpaid">Unpaid</button>
+            <button class="tab" data-inv-filter="paid">Paid</button>
+          </div>
+        </div>
+        <div style="overflow:auto">
+          <table><thead><tr><th>ID</th><th>Customer</th><th>Amount</th><th>Status</th><th>Created</th><th>Action</th></tr></thead><tbody id="allInvoiceRows"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TASKS VIEW -->
+    <div class="view" id="view-tasks">
+      <div class="card">
+        <div class="section-title"><h2>Tasks &amp; follow-ups</h2><span class="sub">ALL TASKS</span></div>
+        <div id="allTaskRows"></div>
+      </div>
+    </div>
+
+    <!-- AGENT RUNS VIEW -->
+    <div class="view" id="view-agents">
+      <div class="card">
+        <div class="section-title"><h2>Agent run history</h2><span class="sub">LAST 12 VERIFIED WORKFLOW RUNS</span></div>
+        <div id="allAgentRuns"><div class="sub">Loading agent runs…</div></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS / READINESS VIEW -->
+    <div class="view" id="view-settings">
+      <div class="card">
+        <div class="section-title"><h2>Live demo &amp; integration readiness</h2><span class="sub">NON-SECRET RUNTIME STATUS</span></div>
+        <div class="kv" id="readinessRows"></div>
+      </div>
+    </div>
+
+    <div class="footer">BIZORA AI · v1.0 · Three-agent verified workflow · Human-approved sensitive actions</div>
+  </main>
 </div>
-<section class="card assistant">
-<div class="assistant-head"><h2>✧ Ask BIZORA</h2><select class="lang-select" id="language" aria-label="Assistant language">
-<option value="en">English</option><option value="hi">हिन्दी</option><option value="bn">বাংলা</option><option value="ta">தமிழ்</option><option value="te">తెలుగు</option><option value="mr">मराठी</option><option value="gu">ગુજરાતી</option><option value="pa">ਪੰਜਾਬੀ</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option><option value="ur">اردو</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pt">Português</option><option value="ar">العربية</option></select></div>
-<p>Ask about revenue, customers, unpaid invoices or create a follow-up task.</p>
-<div class="chat" id="chat"><div class="msg bot">Hi! I'm BIZORA. Try asking “What is my revenue?” or “Who has pending payments?”</div></div>
-<div class="inputrow"><input id="question" placeholder="Ask your business assistant..." autocomplete="off"><button class="voice-btn" id="speak" title="Speak your request">🎙</button><button class="btn light" id="send">Send ↗</button></div><div class="sub" id="languageNote" style="color:#d7defd;margin-top:8px">Choose a language. Voice input uses your browser's speech recognition when available.</div>
-</section>
-<div class="section-grid">
-<div class="card"><div class="section-title"><h2>Three-agent workflow</h2><span class="sub">MANAGER → OPERATIONS → VERIFICATION</span></div><div id="agentRows"><div class="sub">The latest agent run will appear here.</div></div></div>
-<div class="card"><div class="section-title"><h2>Approval centre</h2><span class="sub">OWNER CONTROL · APPROVAL BEFORE SENSITIVE ACTIONS</span></div><div id="approvalRows"><div class="sub">Loading approval requests…</div></div></div>
-<div class="card"><div class="section-title"><h2>Invoices & payments</h2><span class="sub">LATEST RECORDS</span></div><div style="overflow:auto"><table><thead><tr><th>CUSTOMER</th><th>AMOUNT</th><th>STATUS</th></tr></thead><tbody id="invoiceRows"></tbody></table></div></div>
-<div class="card"><div class="section-title"><h2>Tasks & follow-ups</h2><span class="sub">YOUR TO-DO LIST</span></div><div id="taskRows"></div></div>
-<div class="card"><div class="section-title"><h2>Recent activity</h2><span class="sub">LATEST EVENTS</span></div><div class="activity" id="activityRows"></div></div>
-<div class="card"><div class="section-title"><h2>Quick add task</h2><span class="sub">STAY ON TOP OF WORK</span></div><div class="inputrow"><input id="newTask" placeholder="e.g. Call customer about order"><button class="btn" id="addTask">Add</button></div><div class="sub" style="margin-top:10px">Tasks are saved in this demo workspace.</div></div>
-</div>
-<div class="footer">BIZORA AI · v1.0 · Three-agent verified workflow · Local demo data</div>
-</main></div>
+
 <script>
-const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:0});
-async function refresh(){
- const r=await fetch('/api/overview'),d=await r.json();
- document.getElementById('revenue').textContent=money(d.stats.revenue);
- document.getElementById('outstanding').textContent=money(d.stats.outstanding);
- document.getElementById('customers').textContent=d.stats.customers;
- document.getElementById('pending').textContent=d.stats.pending_tasks;
- document.getElementById('invoiceRows').innerHTML=d.invoices.map(x=>`<tr><td>${esc(x.customer_name)}</td><td>${money(x.amount)}</td><td><span class="pill ${x.status}">${x.status}</span></td></tr>`).join('')||'<tr><td colspan="3">No invoices yet</td></tr>';
- document.getElementById('taskRows').innerHTML=d.tasks.map(x=>`<div class="task"><span>${x.status==='completed'?'✓':'○'}</span><span>${esc(x.title)}</span>${x.status==='pending'?`<button onclick="complete(${x.id})">Complete</button>`:''}</div>`).join('')||'<div class="sub">No tasks yet.</div>';
- if(d.latest_agent_run){document.getElementById('agentRows').innerHTML='<div class="sub">Latest request: '+esc(d.latest_agent_run.user_request)+'</div>'+d.latest_agent_run.trace.map(a=>'<div class="approval"><span>✧</span><span><b>'+esc(a.agent)+'</b><div class="sub">'+esc(a.detail)+'</div></span><span class="pill '+(a.status==='passed'?'paid':'pending')+'">'+esc(a.status)+'</span></div>').join('')}
- document.getElementById('activityRows').innerHTML=d.activity.map(x=>`<div class="event"><span class="dot"></span><div>${esc(x.message)}<small>${esc(x.created_at)}</small></div></div>`).join('')||'<div class="sub">No activity yet.</div>';
- const ap=await fetch('/api/approvals'),ad=await ap.json();
- document.getElementById('approvalRows').innerHTML=ad.approvals.filter(x=>x.status==='pending').map(x=>`<div class="approval"><span>◷</span><span>${esc(x.description)}<div class="sub">Request #${x.id} · ${esc(x.created_at)}</div></span><span class="approval-actions"><button class="yes" onclick="decide(${x.id},'approve')">Approve</button><button class="no" onclick="decide(${x.id},'reject')">Reject</button></span></div>`).join('')||'<div class="sub">No requests waiting for approval.</div>';
+const money = n => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const speechLocales = { en:'en-IN', hi:'hi-IN', bn:'bn-IN', ta:'ta-IN', te:'te-IN', mr:'mr-IN', gu:'gu-IN', pa:'pa-IN', kn:'kn-IN', ml:'ml-IN', ur:'ur-IN', es:'es-ES', fr:'fr-FR', de:'de-DE', pt:'pt-BR', ar:'ar-SA' };
+
+let approvalTab = 'pending';
+let invoiceFilter = 'all';
+let ttsEnabled = false;
+let latestOverview = null;
+let latestApprovals = [];
+
+function speakText(text) {
+  if (!ttsEnabled || !('speechSynthesis' in window) || !text) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = speechLocales[document.getElementById('language').value] || 'en-IN';
+    window.speechSynthesis.speak(u);
+  } catch (_) {}
 }
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function bubble(t,who){let e=document.createElement('div');e.className='msg '+who;e.textContent=t;let c=document.getElementById('chat');c.appendChild(e);c.scrollTop=c.scrollHeight;}
-async function ask(){let i=document.getElementById('question'),v=i.value.trim();if(!v)return;i.value='';bubble(v,'user');let b=document.getElementById('send');b.disabled=true;
- try{let r=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:v,language:document.getElementById('language').value})});let d=await r.json();bubble(d.answer,'bot');if(d.agents?.length){let trace=d.agents.map(a=>a.agent+' · '+a.status).join('  →  ');bubble('Workflow: '+trace,'bot')}await refresh();}
- catch(e){bubble('I could not reach the server. Please try again.','bot')}finally{b.disabled=false;i.focus();}}
-document.getElementById('send').onclick=ask;document.getElementById('question').addEventListener('keydown',e=>{if(e.key==='Enter')ask()});
-const speechLocales={en:'en-IN',hi:'hi-IN',bn:'bn-IN',ta:'ta-IN',te:'te-IN',mr:'mr-IN',gu:'gu-IN',pa:'pa-IN',kn:'kn-IN',ml:'ml-IN',ur:'ur-IN',es:'es-ES',fr:'fr-FR',de:'de-DE',pt:'pt-BR',ar:'ar-SA'};
-document.getElementById('speak').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){bubble('Voice input is not supported in this browser. You can type your request instead.','bot');return;}const rec=new SR();rec.lang=speechLocales[document.getElementById('language').value]||'en-IN';rec.interimResults=false;rec.maxAlternatives=1;document.getElementById('speak').textContent='Listening…';rec.onresult=e=>{document.getElementById('question').value=e.results[0][0].transcript;ask()};rec.onerror=()=>bubble('I could not recognize that speech. Please try again or type your request.','bot');rec.onend=()=>document.getElementById('speak').textContent='🎙';rec.start();};
-document.getElementById('language').onchange=()=>{const names={en:'English',hi:'हिन्दी',bn:'বাংলা',ta:'தமிழ்',te:'తెలుగు',mr:'मराठी',gu:'ગુજરાતી',pa:'ਪੰਜਾਬੀ',kn:'ಕನ್ನಡ',ml:'മലയാളം',ur:'اردو',es:'Español',fr:'Français',de:'Deutsch',pt:'Português',ar:'العربية'};document.getElementById('languageNote').textContent='Assistant language: '+names[document.getElementById('language').value]+'. AI translation for all selected languages uses your configured OpenAI API key; common business commands work without it.';};
-document.getElementById('addTask').onclick=async()=>{let i=document.getElementById('newTask'),v=i.value.trim();if(!v)return;let r=await fetch('/api/tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:v})});if(r.ok){i.value='';await refresh()}};
-async function complete(id){await fetch('/api/tasks/'+id+'/complete',{method:'POST'});await refresh()}
-async function decide(id,decision){const r=await fetch('/api/approvals/'+id+'/decide',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decision})});const d=await r.json();bubble(d.message||d.error,'bot');await refresh()}
+
+function bubble(text, who, agents) {
+  const c = document.getElementById('chat');
+  const e = document.createElement('div');
+  e.className = 'msg ' + who;
+  e.textContent = text;
+  if (agents && agents.length) {
+    const chip = document.createElement('div');
+    chip.className = 'trace-chip';
+    chip.textContent = 'Workflow: ' + agents.map(a => `${a.agent} (${a.status})`).join(' → ');
+    e.appendChild(chip);
+  }
+  c.appendChild(e);
+  c.scrollTop = c.scrollHeight;
+}
+
+async function ask(presetText) {
+  const input = document.getElementById('question');
+  const v = (presetText ?? input.value).trim();
+  if (!v) return;
+  if (!presetText) input.value = '';
+  bubble(v, 'user');
+  const b = document.getElementById('send');
+  b.disabled = true;
+  try {
+    const r = await fetch('/api/assistant', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: v, language: document.getElementById('language').value })
+    });
+    const d = await r.json();
+    const reply = d.answer || d.error || 'No response.';
+    bubble(reply, 'bot', d.agents);
+    speakText(reply);
+    await refresh();
+  } catch (_) {
+    bubble('I could not reach the server. Please try again.', 'bot');
+  } finally {
+    b.disabled = false;
+    input.focus();
+  }
+}
+
+function renderApprovals() {
+  const el = document.getElementById('approvalRows');
+  const pending = latestApprovals.filter(x => x.status === 'pending');
+  const history = latestApprovals.filter(x => x.status !== 'pending');
+  document.getElementById('pendingCount').textContent = pending.length;
+
+  const list = approvalTab === 'pending' ? pending : history;
+  if (!list.length) {
+    el.innerHTML = `<div class="sub">${approvalTab === 'pending' ? 'No requests waiting for approval.' : 'No decided approvals yet.'}</div>`;
+    return;
+  }
+  el.innerHTML = list.map(x => `
+    <div class="approval">
+      <span>${x.status === 'pending' ? '◷' : (x.status === 'approved' ? '✓' : '✕')}</span>
+      <span>
+        ${esc(x.description)}
+        <div class="sub">Request #${x.id} · ${esc(x.created_at)}${x.decided_at ? ' · Decided ' + esc(x.decided_at) : ''}</div>
+      </span>
+      ${x.status === 'pending'
+        ? `<span class="approval-actions"><button class="yes" onclick="decide(${x.id},'approve')">Approve</button><button class="no" onclick="decide(${x.id},'reject')">Reject</button></span>`
+        : `<span class="pill ${esc(x.status)}" style="margin-left:auto">${esc(x.status)}</span>`
+      }
+    </div>
+  `).join('');
+}
+
+function renderInvoices() {
+  const invs = (latestOverview?.invoices || []).filter(x => invoiceFilter === 'all' || x.status === invoiceFilter);
+  const actionBtn = x => x.status === 'unpaid'
+    ? `<button class="btn ghost sm" onclick="ask('Send payment reminder to ${esc(x.customer_name)}')">Remind</button>`
+    : `<span class="sub">—</span>`;
+
+  document.getElementById('invoiceRows').innerHTML = (latestOverview?.invoices || []).map(x => `
+    <tr><td>${esc(x.customer_name)}</td><td>${money(x.amount)}</td><td><span class="pill ${esc(x.status)}">${esc(x.status)}</span></td><td>${actionBtn(x)}</td></tr>
+  `).join('') || '<tr><td colspan="4">No invoices yet</td></tr>';
+
+  document.getElementById('allInvoiceRows').innerHTML = invs.map(x => `
+    <tr><td>#${x.id}</td><td>${esc(x.customer_name)}</td><td>${money(x.amount)}</td><td><span class="pill ${esc(x.status)}">${esc(x.status)}</span></td><td>${esc(x.created_at)}</td><td>${actionBtn(x)}</td></tr>
+  `).join('') || '<tr><td colspan="6">No matching invoices</td></tr>';
+}
+
+function renderReadiness(integ) {
+  if (!integ) return;
+  const envBadge = document.getElementById('envBadge');
+  envBadge.textContent = `● ${integ.env === 'production' ? 'Production mode' : 'Demo mode'}`;
+  const twilioBadge = document.getElementById('twilioBadge');
+  twilioBadge.className = 'status' + (integ.twilio_sms_ready ? '' : ' warn');
+  twilioBadge.textContent = integ.twilio_sms_ready ? '● Twilio SMS ready' : 'Twilio SMS: not configured';
+
+  const webhook = integ.voice_webhook_url.startsWith('http') ? integ.voice_webhook_url : (window.location.origin + integ.voice_webhook_url);
+  document.getElementById('readinessRows').innerHTML = `
+    <div class="kv-row"><span><b>Environment mode</b></span><span class="pill ${integ.env === 'production' ? 'paid' : 'pending'}">${esc(integ.env)}</span></div>
+    <div class="kv-row"><span><b>Twilio Voice webhook (HTTP POST)</b></span><span class="mono">${esc(webhook)}</span></div>
+    <div class="kv-row"><span><b>Twilio SMS credentials</b></span><span class="pill ${integ.twilio_sms_ready ? 'paid' : 'pending'}">${integ.twilio_sms_ready ? 'Configured' : 'Missing'}</span></div>
+    <div class="kv-row"><span><b>Twilio webhook signature check</b></span><span class="pill ${integ.twilio_webhook_security_ready ? 'paid' : 'pending'}">${integ.twilio_webhook_security_ready ? 'Ready' : 'Needs token + BIZORA_PUBLIC_URL'}</span></div>
+    <div class="kv-row"><span><b>OpenAI multilingual LLM</b></span><span class="pill ${integ.openai_ready ? 'paid' : 'pending'}">${integ.openai_ready ? 'Configured' : 'Deterministic fallback'}</span></div>
+  `;
+}
+
+async function refresh() {
+  const [ovRes, apRes, custRes, runsRes] = await Promise.all([
+    fetch('/api/overview'),
+    fetch('/api/approvals'),
+    fetch('/api/customers'),
+    fetch('/api/agents/runs')
+  ]);
+  const d = await ovRes.json();
+  const ad = await apRes.json();
+  const cd = await custRes.json();
+  const rd = await runsRes.json();
+
+  latestOverview = d;
+  latestApprovals = ad.approvals || [];
+
+  document.getElementById('revenue').textContent = money(d.stats.revenue);
+  document.getElementById('outstanding').textContent = money(d.stats.outstanding);
+  document.getElementById('customers').textContent = d.stats.customers;
+  document.getElementById('pending').textContent = d.stats.pending_tasks;
+
+  if (d.latest_agent_run) {
+    document.getElementById('agentRows').innerHTML =
+      `<div class="sub">Latest request: <b>${esc(d.latest_agent_run.user_request)}</b></div>` +
+      `<div class="pipeline">` +
+      d.latest_agent_run.trace.map((a, idx) => `
+        <div class="stage">
+          <div class="stage-head"><span>${idx + 1}. ${esc(a.agent)}</span><span class="pill ${esc(a.status)}">${esc(a.status)}</span></div>
+          <div class="sub">${esc(a.detail)}</div>
+        </div>
+      `).join('') + `</div>`;
+  }
+
+  const taskHtml = x => `<div class="task"><span>${x.status === 'completed' ? '✓' : '○'}</span><span>${esc(x.title)} <small class="sub">(${esc(x.due_date || 'today')})</small></span>${x.status === 'pending' ? `<button onclick="complete(${x.id})">Complete</button>` : '<span class="pill completed" style="margin-left:auto">completed</span>'}</div>`;
+  document.getElementById('taskRows').innerHTML = d.tasks.map(taskHtml).join('') || '<div class="sub">No tasks yet.</div>';
+  document.getElementById('allTaskRows').innerHTML = d.tasks.map(taskHtml).join('') || '<div class="sub">No tasks yet.</div>';
+
+  document.getElementById('activityRows').innerHTML = d.activity.map(x => `
+    <div class="event"><span class="dot ${esc(x.kind)}"></span><div>${esc(x.message)}<small>${esc(x.created_at)}</small></div></div>
+  `).join('') || '<div class="sub">No activity yet.</div>';
+
+  document.getElementById('allCustomerRows').innerHTML = (cd.customers || []).map(c => `
+    <tr><td><b>${esc(c.name)}</b></td><td>${esc(c.phone || '—')}</td><td>${esc(c.email || '—')}</td><td>${esc(c.created_at)}</td></tr>
+  `).join('') || '<tr><td colspan="4">No customers yet</td></tr>';
+
+  document.getElementById('allAgentRuns').innerHTML = (rd.runs || []).map(r => `
+    <div class="approval" style="flex-direction:column;gap:6px">
+      <div style="display:flex;justify-content:space-between;width:100%"><b>${esc(r.user_request)}</b><span class="sub">${esc(r.created_at)}</span></div>
+      <div class="sub">${esc(r.result)}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${r.trace.map(a => `<span class="pill ${esc(a.status)}">${esc(a.agent)}: ${esc(a.status)}</span>`).join('')}</div>
+    </div>
+  `).join('') || '<div class="sub">No agent runs recorded yet.</div>';
+
+  renderApprovals();
+  renderInvoices();
+  renderReadiness(d.integrations);
+}
+
+// Navigation
+const titles = {
+  overview: "Good day. Here's your overview.",
+  customers: "Customer directory",
+  invoices: "Invoices & payments",
+  tasks: "Tasks & follow-ups",
+  agents: "AI & three-agent audit trail",
+  settings: "Live demo & integration readiness"
+};
+document.querySelectorAll('#navMenu button').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#navMenu button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    btn.classList.add('active');
+    const view = btn.dataset.view;
+    document.getElementById('view-' + view).classList.add('active');
+    document.getElementById('pageTitle').textContent = titles[view] || titles.overview;
+  };
+});
+
+// Approval tabs
+document.getElementById('tabPending').onclick = () => {
+  approvalTab = 'pending';
+  document.getElementById('tabPending').classList.add('active');
+  document.getElementById('tabHistory').classList.remove('active');
+  renderApprovals();
+};
+document.getElementById('tabHistory').onclick = () => {
+  approvalTab = 'history';
+  document.getElementById('tabHistory').classList.add('active');
+  document.getElementById('tabPending').classList.remove('active');
+  renderApprovals();
+};
+
+// Invoice filters
+document.querySelectorAll('[data-inv-filter]').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('[data-inv-filter]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    invoiceFilter = btn.dataset.invFilter;
+    renderInvoices();
+  };
+});
+
+// Quick demo chips
+document.querySelectorAll('.chip').forEach(c => {
+  c.onclick = () => ask(c.dataset.prompt);
+});
+
+// Assistant controls
+document.getElementById('send').onclick = () => ask();
+document.getElementById('question').addEventListener('keydown', e => { if (e.key === 'Enter') ask(); });
+
+document.getElementById('ttsToggle').onclick = () => {
+  ttsEnabled = !ttsEnabled;
+  const btn = document.getElementById('ttsToggle');
+  btn.classList.toggle('on', ttsEnabled);
+  btn.textContent = ttsEnabled ? '🔊 Voice: On' : '🔊 Voice: Off';
+  if (!ttsEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+};
+
+document.getElementById('speak').onclick = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    bubble('Voice input is not supported in this browser. You can type your request or use a quick prompt.', 'bot');
+    return;
+  }
+  const btn = document.getElementById('speak');
+  const rec = new SR();
+  rec.lang = speechLocales[document.getElementById('language').value] || 'en-IN';
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  btn.classList.add('listening');
+  btn.textContent = 'Listening…';
+  rec.onresult = e => { document.getElementById('question').value = e.results[0][0].transcript; ask(); };
+  rec.onerror = () => bubble('I could not recognize that speech. Please try again or type your request.', 'bot');
+  rec.onend = () => { btn.classList.remove('listening'); btn.textContent = '🎙 Speak'; };
+  rec.start();
+};
+
+document.getElementById('addTask').onclick = async () => {
+  const i = document.getElementById('newTask'), v = i.value.trim();
+  if (!v) return;
+  const r = await fetch('/api/tasks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: v }) });
+  if (r.ok) { i.value = ''; await refresh(); }
+};
+
+document.getElementById('addCustomerBtn').onclick = async () => {
+  const name = document.getElementById('custName').value.trim();
+  const phone = document.getElementById('custPhone').value.trim();
+  const email = document.getElementById('custEmail').value.trim();
+  const msg = document.getElementById('custMsg');
+  const r = await fetch('/api/customers', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, phone, email })
+  });
+  const d = await r.json();
+  if (!r.ok) { msg.textContent = d.error || 'Could not add customer.'; return; }
+  msg.textContent = `Added ${d.name}.`;
+  document.getElementById('custName').value = '';
+  document.getElementById('custPhone').value = '';
+  document.getElementById('custEmail').value = '';
+  await refresh();
+};
+
+async function complete(id) {
+  await fetch('/api/tasks/' + id + '/complete', { method: 'POST' });
+  await refresh();
+}
+
+async function decide(id, decision) {
+  const r = await fetch('/api/approvals/' + id + '/decide', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ decision })
+  });
+  const d = await r.json();
+  const msg = d.message || d.error || 'Updated.';
+  bubble(msg, 'bot');
+  speakText(msg);
+  await refresh();
+}
+
 refresh();
-</script></body></html>
+</script>
+</body>
+</html>

@@ -129,6 +129,33 @@ def stats():
         pending = con.execute("SELECT COUNT(*) FROM tasks WHERE status='pending'").fetchone()[0]
         return {"revenue": revenue, "outstanding": outstanding, "customers": customers, "pending_tasks": pending}
 
+def _integration_status():
+    public_url = os.getenv("BIZORA_PUBLIC_URL", "").rstrip("/")
+    twilio_sid = bool(os.getenv("TWILIO_ACCOUNT_SID"))
+    twilio_token = bool(os.getenv("TWILIO_AUTH_TOKEN"))
+    twilio_phone = bool(os.getenv("TWILIO_PHONE_NUMBER"))
+    return {
+        "env": os.getenv("BIZORA_ENV", "development").lower(),
+        "public_url": public_url,
+        "voice_webhook_url": f"{public_url}/twilio/voice" if public_url else "/twilio/voice",
+        "twilio_sms_ready": twilio_sid and twilio_token and twilio_phone,
+        "twilio_webhook_security_ready": twilio_token and bool(public_url),
+        "openai_ready": bool(os.getenv("OPENAI_API_KEY")),
+    }
+
+def _match_customer(text, rows, name_key="name"):
+    """Match a customer by full name, or unambiguously by first/last name."""
+    low = (text or "").lower()
+    exact = next((r for r in rows if r[name_key].lower() in low), None)
+    if exact:
+        return exact
+    matches = []
+    for r in rows:
+        parts = [p for p in r[name_key].lower().split() if len(p) >= 3]
+        if any(re.search(rf"\b{re.escape(p)}\b", low) for p in parts):
+            matches.append(r)
+    return matches[0] if len(matches) == 1 else None
+
 def business_context():
     with db() as con:
         invoices = [dict(r) for r in con.execute("SELECT * FROM invoices ORDER BY id DESC LIMIT 10")]
@@ -177,7 +204,11 @@ def localize(text, language):
             ("Done. I added the task:", "हो गया। मैंने यह काम जोड़ दिया है:"),
             ("It is marked pending for today.", "इसे आज के लिए लंबित रखा गया है।"),
             ("I couldn't identify an unpaid invoice and customer name. No records were changed.", "मैं बकाया इनवॉइस और ग्राहक की पहचान नहीं कर पाया। कोई रिकॉर्ड नहीं बदला गया।"),
-            ("I didn't catch that. Please say your request again.", "मुझे आपकी बात समझ नहीं आई। कृपया दोबारा बताएं।")
+            ("I didn't catch that. Please say your request again.", "मुझे आपकी बात समझ नहीं आई। कृपया दोबारा बताएं।"),
+            ("I couldn't match that request to one unpaid invoice. No records were changed. Please include the customer's full name.", "मैं इस अनुरोध को किसी बकाया इनवॉइस से जोड़ नहीं पाया। कोई रिकॉर्ड नहीं बदला गया। कृपया ग्राहक का पूरा नाम बताएं।"),
+            ("I couldn't identify the customer. Please include the customer's full name. No message was sent.", "मैं ग्राहक की पहचान नहीं कर पाया। कृपया ग्राहक का नाम बताएं। कोई संदेश नहीं भेजा गया।"),
+            ("I can help with revenue, outstanding invoices, customer lists and task reminders.", "मैं आय, बकाया इनवॉइस, ग्राहक सूची और टास्क रिमाइंडर में मदद कर सकता हूँ।"),
+            ("I haven't changed any records for this request.", "मैंने इस अनुरोध के लिए कोई रिकॉर्ड नहीं बदला है।"),
         ]
         for old, new in replacements:
             text = text.replace(old, new)
@@ -300,30 +331,30 @@ def operations_agent(intent, request_text, language):
     if intent == "mark_paid":
         with db() as con:
             unpaid = [dict(r) for r in con.execute("SELECT id,customer_name,amount FROM invoices WHERE status='unpaid'")]
-        invoice = next((r for r in unpaid if r["customer_name"].lower() in low), None)
+        invoice = _match_customer(request_text, unpaid, name_key="customer_name")
         if not invoice:
-            return "I couldn't match that request to one unpaid invoice. No records were changed. Please include the customer's full name.", None
+            return localize("I couldn't match that request to one unpaid invoice. No records were changed. Please include the customer's full name.", language), None
         approval_id = queue_approval("mark_invoice_paid", invoice, f"Mark {invoice['customer_name']}'s invoice of ₹{invoice['amount']:,.2f} as paid")
-        return f"I found {invoice['customer_name']}'s unpaid invoice for ₹{invoice['amount']:,.2f}. It has not been changed. Approve request #{approval_id} to update the demo ledger.", {"type":"approval_created","id":approval_id}
+        return localize(f"I found {invoice['customer_name']}'s unpaid invoice for ₹{invoice['amount']:,.2f}. It has not been changed. Approve request #{approval_id} to update the demo ledger.", language), {"type":"approval_created","id":approval_id}
     if intent == "send_reminder":
         with db() as con:
             customers = [dict(c) for c in con.execute("SELECT id,name,phone FROM customers")]
-        customer = next((c for c in customers if c["name"].lower() in low), None)
+        customer = _match_customer(request_text, customers)
         if not customer:
-            return "I couldn't identify the customer. Please include the customer's full name. No message was sent.", None
+            return localize("I couldn't identify the customer. Please include the customer's full name. No message was sent.", language), None
         message = f"Hello {customer['name']}, this is a friendly reminder about your pending payment. Please contact the business if you have already paid."
         approval_id = queue_approval("customer_reminder", {"customer_id":customer["id"], "customer_name":customer["name"], "phone":customer["phone"], "message":message}, f"Send payment reminder to {customer['name']} ({customer['phone'] or 'no phone on file'})")
-        return f"I've prepared a payment reminder for {customer['name']}. It has NOT been sent. Approval #{approval_id} is waiting for your review.", {"type":"approval_created","id":approval_id}
+        return localize(f"I've prepared a payment reminder for {customer['name']}. It has NOT been sent. Approval #{approval_id} is waiting for your review.", language), {"type":"approval_created","id":approval_id}
     if intent == "create_invoice":
-        amount_match = re.search(r"(?:₹|rs\.?\s*)?([0-9]+(?:\.[0-9]{1,2})?)", request_text, re.I)
-        amount = float(amount_match.group(1)) if amount_match else None
+        amount_match = re.search(r"(?:₹|rs\.?\s*)?([0-9][0-9,]*(?:\.[0-9]{1,2})?)", request_text, re.I)
+        amount = float(amount_match.group(1).replace(",", "")) if amount_match else None
         with db() as con:
             customers = [dict(c) for c in con.execute("SELECT id,name FROM customers")]
-        customer = next((c for c in customers if c["name"].lower() in low), None)
-        if not amount or not customer:
-            return "To prepare an invoice, include a known customer's full name and an amount, for example: Create invoice for Meera Patel for ₹1500. No invoice was created.", None
+        customer = _match_customer(request_text, customers)
+        if not amount or amount <= 0 or not customer:
+            return localize("To prepare an invoice, include a known customer's full name and an amount, for example: Create invoice for Meera Patel for ₹1500. No invoice was created.", language), None
         approval_id = queue_approval("create_invoice", {"customer_name":customer["name"], "amount":amount}, f"Create unpaid invoice for {customer['name']} — ₹{amount:,.2f}")
-        return f"I prepared an invoice draft for {customer['name']} for ₹{amount:,.2f}. It is not yet in the invoice ledger. Approve request #{approval_id} to create it.", {"type":"approval_created","id":approval_id}
+        return localize(f"I prepared an invoice draft for {customer['name']} for ₹{amount:,.2f}. It is not yet in the invoice ledger. Approve request #{approval_id} to create it.", language), {"type":"approval_created","id":approval_id}
     return run_command(request_text, language)
 
 
@@ -377,7 +408,11 @@ async def overview():
         latest_run = con.execute("SELECT * FROM agent_runs ORDER BY id DESC LIMIT 1").fetchone()
     run = dict(latest_run) if latest_run else None
     if run: run["trace"] = json.loads(run["trace"])
-    return {"stats":stats(), "activity":recent, "tasks":tasks, "invoices":invoices, "customers":customers, "latest_agent_run":run}
+    return {"stats":stats(), "activity":recent, "tasks":tasks, "invoices":invoices, "customers":customers, "latest_agent_run":run, "integrations":_integration_status()}
+
+@app.get("/api/status")
+async def integration_status():
+    return _integration_status()
 
 @app.post("/api/assistant")
 async def assistant(request: Request):
@@ -530,8 +565,16 @@ async def twilio_language(Digits: str = Form(default="1"), CallSid: str = Form(d
         con.execute("INSERT OR REPLACE INTO call_sessions(call_sid,language) VALUES(?,?)", (CallSid, language))
     vr = VoiceResponse()
     gather = Gather(input="speech", action="/twilio/process", method="POST", speech_timeout="auto", language=locale)
-    greeting = {"en":"Hello, this is Bizora, your business assistant. How can I help you today?",
-                "hi":"नमस्ते, मैं बिज़ोरा हूँ, आपका बिज़नेस असिस्टेंट। मैं आपकी क्या मदद कर सकता हूँ?"}.get(language, "Hello, this is Bizora. How can I help you today?")
+    greeting = {
+        "en": "Hello, this is Bizora, your business assistant. How can I help you today?",
+        "hi": "नमस्ते, मैं बिज़ोरा हूँ, आपका बिज़नेस असिस्टेंट। मैं आपकी क्या मदद कर सकता हूँ?",
+        "bn": "নমস্কার, আমি বিজোরা, আপনার বিজনেস অ্যাসিস্ট্যান্ট। আজ আমি কীভাবে সাহায্য করতে পারি?",
+        "ta": "வணக்கம், நான் பிசோரா, உங்கள் வணிக உதவியாளர். இன்று நான் எப்படி உதவலாம்?",
+        "te": "నమస్కారం, నేను బిజోరా, మీ బిజినెస్ అసిస్టెంట్. ఈరోజు నేను మీకు ఎలా సహాయం చేయగలను?",
+        "mr": "नमस्कार, मी बिझोरा, तुमचा बिझनेस असिस्टंट. आज मी तुम्हाला कशी मदत करू शकतो?",
+        "gu": "નમસ્તે, હું બિઝોરા છું, તમારો બિઝનેસ આસિસ્ટન્ટ. આજે હું તમને કેવી રીતે મદદ કરી શકું?",
+        "pa": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਮੈਂ ਬਿਜ਼ੋਰਾ ਹਾਂ, ਤੁਹਾਡਾ ਬਿਜ਼ਨੈੱਸ ਅਸਿਸਟੈਂਟ। ਅੱਜ ਮੈਂ ਤੁਹਾਡੀ ਕੀ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ?",
+    }.get(language, "Hello, this is Bizora. How can I help you today?")
     gather.say(greeting, language=locale)
     vr.append(gather)
     vr.say("I did not hear anything. Goodbye.", language=locale)
